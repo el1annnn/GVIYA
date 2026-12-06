@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1446a0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="גבייה">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>גבייה לחשמלאי</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, trustworthy work tool for a self-employed electrician; plain words, big buttons.
+   IDEA: the electrician's job docket — each debt is a ticket on a copper-trimmed clipboard.
+   PICTURE: the open-balance hero with a live status bar (wire-coloured segments) + today's reminders.
+   COLOUR and TYPE: deep electric blue field, white cards, copper accent; status: blue/amber/red/violet/green. Rubik + Heebo.
+   LAYOUT: one column on phone, bottom tab bar, big floating "add customer" button; two columns above 900px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef2f8,#0a1220);--card:light-dark(#fff,#121d31);--ink:light-dark(#0d1a2e,#e8eef8);--mute:light-dark(#5a6a82,#93a3bb);
+--line:light-dark(#dbe3ee,#22314b);--brand:light-dark(#1446a0,#2a62c9);--brand2:light-dark(#0e3478,#163b80);--cu:#c8702a;
+--open:#2f6fdb;--soon:#d99207;--late:#d6383b;--part:#7c4dcc;--paid:#1f9d5c;--soft:light-dark(#f4f7fb,#0e182a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Heebo,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+h1,h2,h3,.num{font-family:Rubik,Heebo,sans-serif}
+h1{font-size:clamp(26px,6vw,36px);line-height:1.1;margin:0}h2{font-size:21px;margin:0 0 10px}h3{font-size:17px;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--cu);outline-offset:2px}
+.top{background:linear-gradient(160deg,var(--brand),var(--brand2));color:#fff;padding:calc(18px + env(safe-area-inset-top)) max(4vw,16px) 64px}
+.top .row{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:1100px;margin:0 auto}
+.top small{opacity:.8;font-size:14px}
+.wrap{max-width:1100px;margin:-48px auto 0;padding:0 max(4vw,12px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 4px 16px rgb(10 30 70/.06)}
+.hero .big{font-size:clamp(34px,10vw,52px);font-weight:700;line-height:1.05;margin:4px 0 8px;white-space:nowrap}
+.lbl{color:var(--mute);font-size:14px}
+.bar{display:flex;height:14px;border-radius:8px;overflow:hidden;background:var(--soft);margin:10px 0}
+.bar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
+.legend span{display:inline-flex;gap:6px;align-items:center}.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.kpi b{display:block;font:700 22px Rubik,sans-serif;white-space:nowrap}
+.kpi.wide{grid-column:1/-1}
+@media(min-width:700px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpi.wide{grid-column:auto}}
+@media(min-width:900px){.cols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start}}
+.months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;height:130px;margin-top:8px}
+.months div{display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;font-size:13px;color:var(--mute)}
+.months i{display:block;width:70%;background:var(--paid);border-radius:6px 6px 2px 2px;min-height:3px}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-align:start;width:100%}
+.item .t{flex:1}.item .t div:first-child{font-weight:700}.item .s{font-size:14px;color:var(--mute)}
+.amt{font:700 17px Rubik,sans-serif;white-space:nowrap}
+.chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:700;color:#fff;white-space:nowrap}
+.st-open{background:var(--open)}.st-soon{background:var(--soon)}.st-late{background:var(--late)}.st-part{background:var(--part)}.st-paid{background:var(--paid)}.st-cancel{background:#7a8598}
+.edge-open{border-inline-start:5px solid var(--open)}.edge-soon{border-inline-start:5px solid var(--soon)}.edge-late{border-inline-start:5px solid var(--late)}.edge-part{border-inline-start:5px solid var(--part)}.edge-paid{border-inline-start:5px solid var(--paid)}.edge-cancel{border-inline-start:5px solid #7a8598}
+.btn{min-height:46px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--ink)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}.btn.wa{background:#1f9d5c;border-color:#1f9d5c;color:#fff}.btn.cu{background:var(--cu);border-color:var(--cu);color:#fff}.btn.danger{color:var(--late);border-color:var(--late)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.fab{position:fixed;inset-inline-start:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:20;background:var(--cu);color:#fff;border:0;border-radius:16px;padding:14px 20px;font:700 17px Rubik,sans-serif;box-shadow:0 8px 24px rgb(200 112 42/.4)}
+nav.tabs{position:fixed;bottom:0;inset-inline:0;z-index:20;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{background:none;border:0;padding:8px 2px 10px;font-size:13px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:60px;position:relative}
+nav.tabs button.on{color:var(--brand);font-weight:700}
+nav.tabs svg{width:24px;height:24px}
+.badge{position:absolute;top:4px;inset-inline-end:calc(50% - 22px);background:var(--late);color:#fff;border-radius:99px;font-size:11px;padding:0 6px;font-weight:700}
+label{display:block;font-weight:500;margin:10px 0 4px;font-size:15px}
+input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+textarea{min-height:84px;resize:vertical}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}
+.req{color:var(--late)}
+dialog{border:0;border-radius:18px;padding:0;width:min(560px,94vw);max-height:90vh;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgb(5 15 35/.55)}
+.dlg{padding:18px;overflow:auto;max-height:90vh}
+.dlg header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.x{background:none;border:0;font-size:28px;line-height:1;padding:4px 10px;color:var(--mute)}
+.toast{position:fixed;bottom:150px;inset-inline:0;margin:auto;width:max-content;max-width:90vw;background:#0d1a2e;color:#fff;padding:12px 18px;border-radius:12px;z-index:50;font-weight:500}
+.empty{text-align:center;color:var(--mute);padding:22px 10px}
+.warn{background:light-dark(#fff6e5,#2b2210);border:1px solid #e9b44c;border-radius:12px;padding:12px;font-size:15px}
+.filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+@media(min-width:700px){.filters{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.log{font-size:14px;color:var(--mute);border-top:1px dashed var(--line);padding-top:8px;margin-top:8px}
+.msg{white-space:pre-wrap;background:var(--soft);border-radius:10px;padding:10px;font-size:15px;border:1px solid var(--line)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1}
+.seg button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+details summary{cursor:pointer;font-weight:700;padding:6px 0}
+.sum{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+@media (prefers-reduced-motion:no-preference){.card,.item{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<div class="top"><div class="row"><div><small id="hello">טוען…</small><h1 id="ttl">תמונת מצב</h1></div><svg width="44" height="44" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" fill="#c8702a" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg></div></div>
+<main class="wrap" id="view"><div class="card empty">טוען נתונים…</div></main>
+<button class="fab" id="fab" type="button">+ הוספת לקוח חדש</button>
+<nav class="tabs" id="tabs"></nav>
+<dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ILS=new Intl.NumberFormat('he-IL',{style:'currency',currency:'ILS',maximumFractionDigits:2,minimumFractionDigits:0});
+const money=n=>ILS.format(Math.round((+n||0)*100)/100);
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>iso(new Date());
+const addDays=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)};
+const diff=(a,b)=>Math.round((new Date(a+'T12:00:00')-new Date(b+'T12:00:00'))/864e5);
+const fdate=s=>s?new Date(s+'T12:00:00').toLocaleDateString('he-IL',{day:'numeric',month:'numeric',year:'2-digit'}):'';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const JOBS=['תיקון תקלה','התקנה','לוח חשמל','תאורה','שקעים ונקודות','בדיקת מערכת','מזגן / דוד','אחר'];
+const PM={bit:'Bit',paybox:'PayBox',bank:'העברה בנקאית',cash:'מזומן',check:"צ'ק",other:'אחר'};
+const STL={open:'ממתין לתשלום',soon:'מועד מתקרב',late:'באיחור',part:'שולם חלקית',paid:'שולם במלואו',cancel:'בוטל'};
+const DEF={biz:'',owner:'',termDays:14,soonDays:3,
+ initOn:true,beforeOn:true,beforeDays:2,dueOn:true,lateOn:true,afterDays:1,repeatDays:7,maxRepeats:4,optLine:true,
+ pay:{bit:{on:true,v:''},paybox:{on:false,v:''},bank:{on:true,v:''},cash:{on:true,v:'אפשר לשלם במזומן בביקור הבא'}},
+ tpl:{
+ initial:'שלום {שם}, תודה רבה על העבודה המשותפת!\nסכום לתשלום עבור {עבודה}: {סכום}, עד {תאריך}.\n{תשלום}\nבכל שאלה אני זמין.',
+ before:'שלום {שם}, תזכורת ידידותית: התשלום על סך {סכום} עבור {עבודה} מתוכנן ל-{תאריך}.\n{תשלום}\nתודה רבה, {עסק}',
+ due:'שלום {שם}, היום ({תאריך}) מועד התשלום על סך {סכום} עבור {עבודה}.\n{תשלום}\nאם כבר שילמת – תודה רבה, ואפשר להתעלם מההודעה.',
+ late1:'שלום {שם}, רציתי להזכיר בעדינות שהתשלום על סך {סכום} עבור {עבודה} היה אמור להתבצע ב-{תאריך}. אשמח אם תסדיר אותו כשנוח לך.\n{תשלום}\nאם יש שאלה או קושי – אשמח לשמוע. {עסק}',
+ repeat:'שלום {שם}, רק מזכיר שנותרה יתרה של {סכום} עבור {עבודה}. אשמח לתאם את התשלום.\n{תשלום}\nתודה, {עסק}'},
+ seen:''};
+const TPLN={initial:'הודעה ראשונית (אחרי הוספת החוב)',before:'תזכורת לפני מועד התשלום',due:'ביום התשלום',late1:'תזכורת ראשונה אחרי איחור',repeat:'תזכורות חוזרות'};
+
+let sb=null,me=null,ready=false,setupMissing=false,loadErr='',installEvt=null;
+let S={set:structuredClone(DEF),cust:{},debt:{}};
+let view={tab:'home',cid:null};
+let F={q:'',st:'',pm:'',from:'',to:'',min:'',max:''};
+
+/* ---------- model ---------- */
+const paidOf=d=>(d.payments||[]).reduce((a,p)=>a+(+p.amount||0),0);
+const bal=d=>Math.max(0,Math.round(((+d.amount||0)-paidOf(d))*100)/100);
+function status(d){
+ if(d.cancelled)return'cancel';
+ if(bal(d)<=0)return'paid';
+ const t=today(),dd=diff(d.due,t);
+ if(dd<0)return'late';
+ if(paidOf(d)>0)return'part';
+ if(dd<=(+S.set.soonDays||3))return'soon';
+ return'open';
+}
+const isOpen=d=>!['paid','cancel'].includes(status(d));
+const debtsOf=cid=>Object.values(S.debt).filter(d=>d.cid===cid).sort((a,b)=>b.created.localeCompare(a.created));
+function stages(d){
+ const s=S.set,o=[],due=d.due;
+ if(s.initOn)o.push({key:'init',date:d.created.slice(0,10),tpl:'initial'});
+ if(s.beforeOn&&+s.beforeDays>0)o.push({key:'before@'+due,date:addDays(due,-s.beforeDays),tpl:'before'});
+ if(s.dueOn)o.push({key:'due@'+due,date:due,tpl:'due'});
+ if(s.lateOn){const a=Math.max(1,+s.afterDays||1);o.push({key:'late1@'+due,date:addDays(due,a),tpl:'late1'});
+  for(let k=1;k<=(+s.maxRepeats||0);k++)o.push({key:'rep'+k+'@'+due,date:addDays(due,a+k*Math.max(1,+s.repeatDays||7)),tpl:'repeat'});}
+ return o.sort((x,y)=>x.date.localeCompare(y.date));
+}
+function pending(d){
+ const c=S.cust[d.cid];if(!c||c.optOut||!isOpen(d))return null;
+ const t=today(),past=stages(d).filter(x=>x.date<=t);if(!past.length)return null;
+ const last=past[past.length-1],sent=new Set((d.log||[]).map(l=>l.stage));
+ return sent.has(last.key)?null:last;
+}
+function nextStage(d){
+ const c=S.cust[d.cid];if(!c||c.optOut||!isOpen(d))return null;
+ const p=pending(d);if(p)return p;return stages(d).find(x=>x.date>today())||null;
+}
+function payText(){
+ const p=S.set.pay,l=[];
+ if(p.bit?.on&&p.bit.v)l.push('• Bit: '+p.bit.v);
+ if(p.paybox?.on&&p.paybox.v)l.push('• PayBox: '+p.paybox.v);
+ if(p.bank?.on&&p.bank.v)l.push('• העברה בנקאית: '+p.bank.v);
+ if(p.cash?.on&&p.cash.v)l.push('• מזומן: '+p.cash.v);
+ return l.length?'אפשרויות תשלום:\n'+l.join('\n'):'';
+}
+function compose(d,tplKey){
+ const c=S.cust[d.cid]||{},s=S.set;
+ let m=(s.tpl[tplKey]||DEF.tpl[tplKey]).replaceAll('{שם}',(c.name||'').split(' ')[0]).replaceAll('{סכום}',money(bal(d))).replaceAll('{תאריך}',fdate(d.due))
+  .replaceAll('{עבודה}',d.job||'העבודה').replaceAll('{עסק}',s.biz||s.owner||'').replaceAll('{תשלום}',payText());
+ m=m.replace(/\n{3,}/g,'\n\n').trim();
+ if(s.optLine)m+='\n\nלהפסקת קבלת תזכורות אפשר להשיב "הסר".';
+ return m;
+}
+function intlPhone(p){let d=String(p||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('0'))d='972'+d.slice(1);return d}
+const autoTpl=d=>{const p=pending(d);if(p)return p.tpl;const st=status(d);if(st==='late')return (d.log||[]).some(l=>String(l.stage).startsWith('late1'))?'repeat':'late1';return 'before'};
+
+/* ---------- storage (Supabase) ---------- */
+const TBL=id=>id==='settings'?'settings':id.startsWith('c-')?'customers':'debts';
+function normSet(v){return{...structuredClone(DEF),...(v||{}),pay:{...structuredClone(DEF.pay),...(v?.pay||{})},tpl:{...DEF.tpl,...(v?.tpl||{})}}}
+function applyLocal(id,obj){if(id==='settings')S.set=normSet(obj);else if(id.startsWith('c-')){if(obj)S.cust[obj.id]=obj;else delete S.cust[id.slice(2)]}else{if(obj)S.debt[obj.id]=obj;else delete S.debt[id.slice(2)]}}
+function afterChange(){if(dlg.open||view.tab==='settings'){tabs();return}const y=window.scrollY;render();window.scrollTo({top:y})}
+function errText(e){const m=String(e?.message||e||'');if(/fetch|network|Failed/i.test(m))return'אין חיבור לאינטרנט – לא נשמר';if(/JWT|auth|session/i.test(m))return'פג תוקף ההתחברות – יש להתחבר מחדש';return'השמירה נכשלה, נסה שוב'}
+async function put(id,obj){
+ if(!sb||!me){toast('צריך להתחבר כדי לשמור');throw new Error('nouser')}
+ const now=new Date().toISOString(),t=TBL(id);
+ const row=t==='settings'?{user_id:me,data:obj,updated_at:now}:{id:obj.id,user_id:me,data:obj,updated_at:now};
+ const {error}=await sb.from(t).upsert(row);
+ if(error){toast(errText(error));throw error}
+ applyLocal(id,obj);afterChange();
+}
+async function del(id){
+ const {error}=await sb.from(TBL(id)).delete().eq('id',id.slice(2));
+ if(error){toast(errText(error));throw error}
+ applyLocal(id,null);afterChange();
+}
+const saveDebt=d=>put('d-'+d.id,d),saveCust=c=>put('c-'+c.id,c),saveSet=()=>put('settings',S.set);
+async function load(){
+ const [a,b,c]=await Promise.all([sb.from('settings').select('data').maybeSingle(),sb.from('customers').select('data').range(0,9999),sb.from('debts').select('data').range(0,9999)]);
+ const err=a.error||b.error||c.error;if(err){loadErr=errText(err)==='השמירה נכשלה, נסה שוב'?'לא הצלחתי לטעון את הנתונים: '+(err.message||''):errText(err).replace('לא נשמר','לא נטען');return false}
+ loadErr='';S.set=normSet(a.data?.data);S.cust={};S.debt={};
+ for(const r of b.data||[])if(r.data?.id)S.cust[r.data.id]=r.data;
+ for(const r of c.data||[])if(r.data?.id)S.debt[r.data.id]=r.data;
+ return true;
+}
+
+/* ---------- ui helpers ---------- */
+function toast(t){const e=document.createElement('div');e.className='toast';e.setAttribute('role','status');e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
+const dlg=$('#dlg'),body=$('#dlgBody');
+function modal(title,html,mount){body.innerHTML=`<header><h2>${esc(title)}</h2><button class="x" data-close aria-label="סגירה">×</button></header>${html}`;dlg.showModal();mount&&mount(body)}
+function close(){dlg.close()}
+body.addEventListener('click',e=>{if(e.target.closest('[data-close]'))close()});
+dlg.addEventListener('click',e=>{if(e.target===dlg)close()});
+function ask(text,yes,danger){modal('אישור',`<p>${esc(text)}</p><div class="btns"><button class="btn ${danger?'danger':'pri'}" id="yes">כן, להמשיך</button><button class="btn" data-close>ביטול</button></div>`,b=>b.querySelector('#yes').onclick=async()=>{close();await yes()})}
+const chip=st=>`<span class="chip st-${st}">${STL[st]}</span>`;
+
+/* ---------- views ---------- */
+const ICON={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',customers:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.6c2 .7 3.2 2.5 3.5 5.4"/>',deals:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',alerts:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>'};
+const TABN={home:'בית',customers:'לקוחות',deals:'עסקאות',alerts:'התראות',settings:'הגדרות'};
+function tabs(){
+ const n=alerts().filter(a=>a.at>(S.set.seen||'')).length;
+ $('#tabs').innerHTML=Object.keys(TABN).map(k=>`<button type="button" data-tab="${k}" class="${view.tab===k||(k==='customers'&&view.tab==='cust')?'on':''}" aria-label="${TABN[k]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${TABN[k]}${k==='alerts'&&n?`<span class="badge">${n}</span>`:''}</button>`).join('');
+}
+function render(){
+ tabs();
+ const v=$('#view'),s=S.set;
+ $('#hello').textContent=s.owner?'שלום '+s.owner:(s.biz||'ניהול גבייה');
+ const T={home:'תמונת מצב',customers:'לקוחות',cust:'כרטיס לקוח',deals:'כל העסקאות',alerts:'התראות',settings:'הגדרות'};
+ $('#ttl').textContent=T[view.tab];
+ $('#fab').hidden=$('#tabs').hidden=!me;
+ if(setupMissing){$('#ttl').textContent='הגדרה ראשונית';v.innerHTML=`<div class="card warn"><b>האפליקציה עוד לא מחוברת למאגר הנתונים.</b><br>צריך למלא את הקובץ config.js בכתובת ובמפתח של Supabase, לפי שלב 3 במדריך.</div>`;return}
+ if(!ready){v.innerHTML=`<div class="card empty">טוען…</div>`;return}
+ if(!me){$('#ttl').textContent='כניסה';v.innerHTML=vLogin();return}
+ v.innerHTML=(loadErr?`<div class="card warn">${esc(loadErr)} <button class="btn" data-act="reload">לנסות שוב</button></div>`:'')+({home:vHome,customers:vCustomers,cust:vCust,deals:vDeals,alerts:vAlerts,settings:vSettings})[view.tab]();
+ window.scrollTo({top:0});
+}
+function vLogin(){return `<div class="card" style="max-width:440px;margin-inline:auto"><h2>כניסה לחשבון</h2><form id="lf"><label for="le">אימייל</label><input id="le" type="email" autocomplete="username" inputmode="email" dir="ltr" required><label for="lp">סיסמה</label><input id="lp" type="password" autocomplete="current-password" dir="ltr" required><p id="lerr" class="req" role="alert"></p><button class="btn pri" type="submit" style="width:100%">כניסה</button></form><p class="lbl">אין משתמש? את המשתמש יוצרים פעם אחת בלוח הבקרה של Supabase (שלב 4 במדריך). שכחת סיסמה? מאפסים אותה באותו מקום.</p></div>`}
+function vHome(){
+ const ds=Object.values(S.debt),t=today(),m=t.slice(0,7);
+ const open=ds.filter(isOpen),openSum=open.reduce((a,d)=>a+bal(d),0);
+ const recvMonth=ds.flatMap(d=>d.payments||[]).filter(p=>p.date.slice(0,7)===m).reduce((a,p)=>a+(+p.amount||0),0);
+ const owing=new Set(open.map(d=>d.cid)).size,late=open.filter(d=>status(d)==='late');
+ const week=open.filter(d=>{const x=diff(d.due,t);return x>=0&&x<=7});
+ const closedMonth=ds.filter(d=>status(d)==='paid'&&(d.closedAt||'').slice(0,7)===m);
+ const cnt={open:0,soon:0,late:0,part:0,paid:0};ds.forEach(d=>{const st=status(d);if(st in cnt)cnt[st]++});
+ const total=Object.values(cnt).reduce((a,b)=>a+b,0)||1;
+ const todo=open.map(d=>({d,p:pending(d)})).filter(x=>x.p);
+ const months=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);const k=iso(d).slice(0,7);months.push({k,n:d.toLocaleDateString('he-IL',{month:'short'}),v:ds.flatMap(x=>x.payments||[]).filter(p=>p.date.slice(0,7)===k).reduce((a,p)=>a+(+p.amount||0),0)})}
+ const mx=Math.max(...months.map(x=>x.v),1);
+ if(!ds.length)return `<div class="card hero"><h2>ברוך הבא 👋</h2><p>עוד אין חובות במערכת. מוסיפים לקוח וחוב בלחיצה על הכפתור הכתום, ותוך פחות מדקה הוא כבר במעקב.</p><button class="btn cu" data-act="add">+ הוספת לקוח חדש</button>${S.set.biz?'':`<p class="lbl" style="margin-top:12px">כדאי גם להגדיר שם עסק ואמצעי תשלום במסך ההגדרות – הם מופיעים בהודעות ללקוחות.</p><button class="btn" data-tab="settings">להגדרות</button>`}</div>`;
+ return `<div class="cols"><div>
+ <div class="card hero"><div class="lbl">סך החובות הפתוחים</div><div class="big num">${money(openSum)}</div>
+  <div class="bar" role="img" aria-label="חלוקה לפי סטטוס">${['open','soon','late','part','paid'].map(k=>cnt[k]?`<i style="width:${cnt[k]/total*100}%;background:var(--${k})"></i>`:'').join('')}</div>
+  <div class="legend">${['open','soon','late','part','paid'].map(k=>`<span><i class="dot" style="background:var(--${k})"></i>${STL[k]} · ${cnt[k]}</span>`).join('')}</div></div>
+ <div class="kpis" style="margin-bottom:14px">
+  <div class="kpi"><span class="lbl">התקבל החודש</span><b>${money(recvMonth)}</b></div>
+  <div class="kpi"><span class="lbl">חובות שנסגרו החודש</span><b>${money(closedMonth.reduce((a,d)=>a+(+d.amount||0),0))}</b></div>
+  <div class="kpi"><span class="lbl">לקוחות חייבים</span><b>${owing}</b></div>
+  <div class="kpi" style="${late.length?'border-color:var(--late)':''}"><span class="lbl">תשלומים באיחור</span><b style="color:${late.length?'var(--late)':'inherit'}">${late.length}</b></div>
+  <div class="kpi wide"><span class="lbl">צפוי השבוע</span><b>${money(week.reduce((a,d)=>a+bal(d),0))}</b><span class="lbl">${week.length} תשלומים</span></div>
+ </div>
+ <div class="card"><h2>התקבל לפי חודש</h2><div class="months">${months.map(x=>`<div title="${money(x.v)}"><span style="font-size:12px">${x.v?Math.round(x.v/100)/10+'K':''}</span><i style="height:${x.v/mx*90}%"></i>${x.n}</div>`).join('')}</div></div>
+ </div><div>
+ <div class="card"><h2>תזכורות לשליחה היום · ${todo.length}</h2>
+ ${todo.length?`<div class="list">${todo.map(({d,p})=>{const c=S.cust[d.cid];return `<div class="item edge-${status(d)}"><div class="t"><div>${esc(c?.name)}</div><div class="s">${esc(TPLN[p.tpl])} · ${money(bal(d))}</div></div><button class="btn wa" data-act="send" data-id="${d.id}">שליחה</button></div>`}).join('')}</div>`:`<p class="empty">אין תזכורות שממתינות היום ✓</p>`}
+ <p class="lbl" style="margin:10px 0 0">לחיצה על "שליחה" פותחת את WhatsApp עם הודעה מוכנה. שליחה אוטומטית לגמרי תתאפשר אחרי חיבור ספק הודעות.</p></div>
+ <div class="card"><h2>באיחור</h2>${late.length?`<div class="list">${late.sort((a,b)=>a.due.localeCompare(b.due)).slice(0,6).map(debtRow).join('')}</div>`:`<p class="empty">אין חובות באיחור 🎉</p>`}</div>
+ </div></div>`;
+}
+function debtRow(d){const c=S.cust[d.cid],st=status(d);return `<button type="button" class="item edge-${st}" data-cust="${d.cid}"><div class="t"><div>${esc(c?.name||'לקוח שנמחק')}</div><div class="s">${esc(d.job)} · יעד ${fdate(d.due)}</div></div><div style="text-align:end"><div class="amt">${money(st==='paid'||st==='cancel'?d.amount:bal(d))}</div>${chip(st)}</div></button>`}
+let custQ='';
+function vCustomers(){
+ const cs=Object.values(S.cust).filter(c=>!custQ||(c.name+c.phone).includes(custQ)).map(c=>{const ds=debtsOf(c.id);return{c,b:ds.filter(isOpen).reduce((a,d)=>a+bal(d),0),late:ds.some(d=>status(d)==='late')}}).sort((a,b)=>b.b-a.b||a.c.name.localeCompare(b.c.name,'he'));
+ return `<div class="card"><label for="cq">חיפוש לפי שם או טלפון</label><input id="cq" value="${esc(custQ)}" placeholder="למשל: כהן או 050"></div>
+ ${cs.length?`<div class="list">${cs.map(({c,b,late})=>`<button type="button" class="item ${late?'edge-late':b?'edge-open':'edge-paid'}" data-cust="${c.id}"><div class="t"><div>${esc(c.name)}${c.optOut?' <span class="lbl">(ביקש לא לקבל תזכורות)</span>':''}</div><div class="s">${esc(c.phone)}${c.address?' · '+esc(c.address):''}</div></div><div class="amt" style="color:${late?'var(--late)':b?'inherit':'var(--paid)'}">${b?money(b):'אין חוב'}</div></button>`).join('')}</div>`:`<div class="card empty">${custQ?'לא נמצאו לקוחות':'עוד אין לקוחות'}</div>`}`;
+}
+function vCust(){
+ const c=S.cust[view.cid];if(!c)return `<div class="card empty">הלקוח לא נמצא</div>`;
+ const ds=debtsOf(c.id),open=ds.filter(isOpen),b=open.reduce((a,d)=>a+bal(d),0);
+ const pays=ds.flatMap(d=>(d.payments||[]).map(p=>({...p,job:d.job}))).sort((a,b)=>b.date.localeCompare(a.date));
+ const logs=ds.flatMap(d=>(d.log||[]).map(l=>({...l,job:d.job}))).sort((a,b)=>b.at.localeCompare(a.at));
+ return `<button class="btn" data-tab="customers" style="margin-bottom:10px">→ חזרה ללקוחות</button>
+ <div class="card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><div><h2 style="margin:0">${esc(c.name)}</h2><div class="lbl">${esc(c.phone)}${c.address?' · '+esc(c.address):''}</div></div><div style="text-align:end"><div class="lbl">יתרת חוב</div><div class="amt" style="font-size:24px;color:${b?'var(--ink)':'var(--paid)'}">${money(b)}</div></div></div>
+ <div class="btns" style="margin-top:12px"><a class="btn wa" href="https://wa.me/${intlPhone(c.phone)}" target="_blank" rel="noopener">WhatsApp</a><a class="btn" href="tel:${esc(String(c.phone).replace(/[^\d+]/g,''))}">חיוג</a><button class="btn cu" data-act="add" data-cid="${c.id}">+ חוב חדש</button><button class="btn" data-act="editc" data-cid="${c.id}">עריכת פרטים</button></div>
+ ${c.optOut?`<p class="warn" style="margin:12px 0 0">הלקוח ביקש להפסיק לקבל תזכורות – לא יישלחו אליו תזכורות.</p>`:''}</div>
+ <div class="card"><h2>חובות ועבודות</h2>${ds.length?`<div class="list">${ds.map(debtCard).join('')}</div>`:`<p class="empty">אין עבודות רשומות</p>`}</div>
+ <div class="card"><h2>תשלומים שהתקבלו</h2>${pays.length?pays.map(p=>`<div class="sum"><span>${fdate(p.date)} · ${esc(PM[p.method]||p.method)} · ${esc(p.job)}</span><b class="num">${money(p.amount)}</b></div>`).join(''):`<p class="empty">עוד לא התקבלו תשלומים</p>`}</div>
+ <div class="card"><h2>היסטוריית הודעות</h2>${logs.length?logs.map(l=>`<div class="sum"><span>${new Date(l.at).toLocaleString('he-IL',{dateStyle:'short',timeStyle:'short'})} · ${esc(l.label)}</span><span class="lbl">${esc(l.ch)}</span></div>`).join(''):`<p class="empty">לא נשלחו הודעות</p>`}<p class="lbl">הרישום מתעד שההודעה נפתחה לשליחה. אישור מסירה אפשרי רק עם ספק הודעות מחובר.</p></div>
+ <div class="card"><h2>הערות פנימיות</h2><textarea id="cnotes" placeholder="רק אתה רואה את זה">${esc(c.notes||'')}</textarea><div class="btns" style="margin-top:8px"><button class="btn pri" data-act="savenotes" data-cid="${c.id}">שמירת הערות</button></div></div>
+ <div class="card"><h2>פרטיות</h2><div class="btns"><button class="btn" data-act="optout" data-cid="${c.id}">${c.optOut?'לחדש תזכורות ללקוח':'הלקוח ביקש להפסיק תזכורות'}</button><button class="btn danger" data-act="delc" data-cid="${c.id}">מחיקת הלקוח וכל המידע שלו</button></div></div>`;
+}
+function debtCard(d){
+ const st=status(d),n=nextStage(d),o=isOpen(d);
+ return `<div class="item edge-${st}" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><div><b>${esc(d.job)}</b>${d.desc?`<div class="s">${esc(d.desc)}</div>`:''}<div class="s">בוצע ${fdate(d.workDate)} · יעד ${fdate(d.due)}${d.pref?' · מעדיף '+esc(PM[d.pref]):''}</div></div><div style="text-align:end">${chip(st)}<div class="amt" style="margin-top:4px">${money(o?bal(d):d.amount)}</div>${paidOf(d)&&o?`<div class="s">מתוך ${money(d.amount)}</div>`:''}</div></div>
+ ${d.notes?`<div class="s" style="margin-top:4px">הערה: ${esc(d.notes)}</div>`:''}
+ ${o?`<div class="s" style="margin-top:6px">${n?(n.date<=today()?'⏰ תזכורת ממתינה לשליחה: ':'התזכורת הבאה: '+fdate(n.date)+' – ')+esc(TPLN[n.tpl]):'אין תזכורות מתוכננות'}</div>
+ <div class="btns" style="margin-top:10px"><button class="btn wa" data-act="send" data-id="${d.id}">שליחת תזכורת</button><button class="btn pri" data-act="pay" data-id="${d.id}">רישום תשלום</button><button class="btn" data-act="more" data-id="${d.id}">עוד…</button></div>`:`<div class="btns" style="margin-top:8px"><button class="btn" data-act="more" data-id="${d.id}">פעולות</button></div>`}</div>`;
+}
+function vDeals(){
+ let ds=Object.values(S.debt);const t=F;
+ ds=ds.filter(d=>{const c=S.cust[d.cid]||{};const st=status(d);
+  if(t.q&&!((c.name||'')+(c.phone||'')+(d.job||'')).includes(t.q))return false;
+  if(t.st&&st!==t.st)return false;
+  if(t.pm&&d.pref!==t.pm&&!(d.payments||[]).some(p=>p.method===t.pm))return false;
+  if(t.from&&d.workDate<t.from)return false;if(t.to&&d.workDate>t.to)return false;
+  if(t.min&&+d.amount<+t.min)return false;if(t.max&&+d.amount>+t.max)return false;return true}).sort((a,b)=>b.workDate.localeCompare(a.workDate));
+ const sumA=ds.reduce((a,d)=>a+(+d.amount||0),0),sumB=ds.filter(isOpen).reduce((a,d)=>a+bal(d),0);
+ return `<div class="card"><details ${Object.values(F).some(Boolean)?'open':''}><summary>סינון</summary><div class="filters">
+ <div><label for="fq">לקוח / עבודה</label><input id="fq" data-f="q" value="${esc(F.q)}"></div>
+ <div><label for="fst">סטטוס</label><select id="fst" data-f="st"><option value="">הכול</option>${Object.keys(STL).map(k=>`<option value="${k}" ${F.st===k?'selected':''}>${STL[k]}</option>`).join('')}</select></div>
+ <div><label for="fpm">אמצעי תשלום</label><select id="fpm" data-f="pm"><option value="">הכול</option>${Object.keys(PM).map(k=>`<option value="${k}" ${F.pm===k?'selected':''}>${PM[k]}</option>`).join('')}</select></div>
+ <div><label for="ffrom">מתאריך עבודה</label><input type="date" id="ffrom" data-f="from" value="${esc(F.from)}"></div>
+ <div><label for="fto">עד תאריך</label><input type="date" id="fto" data-f="to" value="${esc(F.to)}"></div>
+ <div><label for="fmin">סכום מ-</label><input type="number" inputmode="numeric" id="fmin" data-f="min" value="${esc(F.min)}"></div>
+ <div><label for="fmax">סכום עד</label><input type="number" inputmode="numeric" id="fmax" data-f="max" value="${esc(F.max)}"></div>
+ <div style="display:flex;align-items:end"><button class="btn" data-act="clearf" style="width:100%">ניקוי סינון</button></div></div></details>
+ <div class="sum" style="border:0"><span>${ds.length} עסקאות · סך ${money(sumA)}</span><b>פתוח: ${money(sumB)}</b></div></div>
+ ${ds.length?`<div class="list">${ds.map(debtRow).join('')}</div>`:`<div class="card empty">אין עסקאות שתואמות לסינון</div>`}`;
+}
+function alerts(){
+ const a=[],t=today();
+ for(const d of Object.values(S.debt)){const c=S.cust[d.cid];const n=c?.name||'לקוח';
+  a.push({at:d.created,ic:'🆕',tx:`חוב חדש נוסף: ${n} – ${money(d.amount)}`,cid:d.cid});
+  let run=0;for(const p of [...(d.payments||[])].sort((x,y)=>(x.at||x.date).localeCompare(y.at||y.date))){run+=+p.amount||0;const full=run>=(+d.amount||0)-0.001;
+   a.push({at:p.at||p.date+'T12:00',ic:full?'✅':'💰',tx:full?`${n} שילם – החוב על ${d.job} הוסדר במלואו`:`תשלום חלקי מ${n}: ${money(p.amount)} (נותרו ${money((+d.amount||0)-run)})`,cid:d.cid})}
+  if(status(d)==='late')a.push({at:addDays(d.due,1)+'T08:00',ic:'⚠️',tx:`${n} לא שילם במועד (${fdate(d.due)}) – יתרה ${money(bal(d))}`,cid:d.cid});
+ }
+ return a.filter(x=>x.at.slice(0,10)<=t).sort((x,y)=>y.at.localeCompare(x.at)).slice(0,80);
+}
+function vAlerts(){
+ const a=alerts(),seen=S.set.seen||'';
+ setTimeout(async()=>{if(a[0]&&a[0].at>seen){S.set.seen=a[0].at;try{await saveSet()}catch{}tabs()}},1500);
+ return a.length?`<div class="list">${a.map(x=>`<button type="button" class="item" data-cust="${x.cid}" style="${x.at>seen?'border-color:var(--brand)':''}"><span style="font-size:22px">${x.ic}</span><div class="t"><div style="font-weight:${x.at>seen?700:400}">${esc(x.tx)}</div><div class="s">${fdate(x.at.slice(0,10))}</div></div></button>`).join('')}</div><p class="lbl">הודעה שלא נמסרה תופיע כאן אחרי חיבור ספק הודעות – בשליחה ידנית דרך WhatsApp אין דרך לדעת על כישלון מסירה.</p>`:`<div class="card empty">אין התראות עדיין</div>`;
+}
+function vSettings(){
+ const s=S.set,p=s.pay;
+ const pm=(k,ph)=>`<div class="item" style="display:block"><label style="display:flex;gap:10px;align-items:center;margin:0"><input type="checkbox" data-s="pay.${k}.on" ${p[k]?.on?'checked':''} style="width:24px;min-height:24px"> ${PM[k]}</label><input data-s="pay.${k}.v" value="${esc(p[k]?.v)}" placeholder="${ph}" style="margin-top:8px" aria-label="פרטי ${PM[k]}"></div>`;
+ return `<div class="card"><h2>פרטי העסק</h2><div class="g2"><div><label for="sb">שם העסק</label><input id="sb" data-s="biz" value="${esc(s.biz)}" placeholder="למשל: חשמל כהן"></div><div><label for="so">השם שלך</label><input id="so" data-s="owner" value="${esc(s.owner)}"></div></div>
+ <div class="g2"><div><label for="st1">ימים לתשלום (ברירת מחדל)</label><input id="st1" type="number" data-s="termDays" value="${esc(s.termDays)}"></div><div><label for="st2">"מועד מתקרב" – כמה ימים לפני</label><input id="st2" type="number" data-s="soonDays" value="${esc(s.soonDays)}"></div></div></div>
+ <div class="card"><h2>אמצעי תשלום שמופיעים בהודעות</h2><div class="list">${pm('bit','מספר טלפון ל-Bit, או קישור לבקשת תשלום')}${pm('paybox','קישור PayBox')}${pm('bank','בנק, סניף, מספר חשבון ושם המוטב')}${pm('cash','הוראות לתשלום במזומן')}</div>
+ <p class="lbl">ל-Bit ול-PayBox אין חיבור אוטומטי לעסק קטן, ולכן סימון "שולם" נעשה ידנית במסך הלקוח.</p></div>
+ <div class="card"><h2>תזמון תזכורות</h2>
+ <label style="display:flex;gap:10px"><input type="checkbox" data-s="initOn" ${s.initOn?'checked':''} style="width:24px;min-height:24px"> הודעה ראשונית ביום הוספת החוב</label>
+ <label style="display:flex;gap:10px"><input type="checkbox" data-s="beforeOn" ${s.beforeOn?'checked':''} style="width:24px;min-height:24px"> תזכורת לפני מועד התשלום</label><input type="number" data-s="beforeDays" value="${esc(s.beforeDays)}" aria-label="כמה ימים לפני">
+ <label style="display:flex;gap:10px"><input type="checkbox" data-s="dueOn" ${s.dueOn?'checked':''} style="width:24px;min-height:24px"> תזכורת ביום התשלום</label>
+ <label style="display:flex;gap:10px"><input type="checkbox" data-s="lateOn" ${s.lateOn?'checked':''} style="width:24px;min-height:24px"> תזכורות אחרי איחור</label>
+ <div class="g2"><div><label for="sa">ראשונה – כמה ימים אחרי</label><input id="sa" type="number" data-s="afterDays" value="${esc(s.afterDays)}"></div><div><label for="sr">חוזרות – כל כמה ימים</label><input id="sr" type="number" data-s="repeatDays" value="${esc(s.repeatDays)}"></div></div>
+ <label for="sm">מספר תזכורות חוזרות מקסימלי</label><input id="sm" type="number" data-s="maxRepeats" value="${esc(s.maxRepeats)}">
+ <label style="display:flex;gap:10px"><input type="checkbox" data-s="optLine" ${s.optLine?'checked':''} style="width:24px;min-height:24px"> להוסיף לכל הודעה שורת הסרה ("להפסקת תזכורות השיבו הסר")</label>
+ <p class="lbl">ברגע שחוב מסומן כשולם או מבוטל, כל התזכורות שלו נעצרות מיד.</p></div>
+ <div class="card"><h2>נוסחי ההודעות</h2><p class="lbl">אפשר להשתמש ב: {שם} {סכום} {תאריך} {עבודה} {עסק} {תשלום}</p>${Object.keys(TPLN).map(k=>`<label for="t-${k}">${TPLN[k]}</label><textarea id="t-${k}" data-s="tpl.${k}" rows="4">${esc(s.tpl[k])}</textarea>`).join('')}<button class="btn" data-act="resettpl" style="margin-top:8px">החזרת הנוסחים המקוריים</button></div>
+ <div class="card"><h2>גיבוי</h2><p class="lbl">הנתונים נשמרים במאגר מאובטח (Supabase), ורק מי שנכנס עם האימייל והסיסמה רואה אותם. כדאי להוריד גיבוי פעם בחודש ולשמור אותו במקום בטוח.</p><div class="btns"><button class="btn" data-act="backup">הורדת קובץ גיבוי</button><button class="btn" data-act="copybk">העתקת גיבוי</button><button class="btn" data-act="restore">שחזור מגיבוי</button></div></div>
+ <div class="card"><h2>התקנה בטלפון</h2>${installEvt?`<button class="btn cu" data-act="install">התקנת האפליקציה</button>`:`<p class="lbl">אנדרואיד (Chrome או Samsung Internet): תפריט ⋮ ואז "התקנת אפליקציה" או "הוספה למסך הבית".<br>אייפון (Safari): כפתור השיתוף ואז "הוספה למסך הבית".</p>`}</div>
+ <div class="card"><h2>חשבון</h2><p class="lbl" dir="ltr" style="text-align:end">${esc(sessEmail)}</p><button class="btn danger" data-act="logout">יציאה מהחשבון</button></div>
+ <div class="card"><h2>שליחה אוטומטית לגמרי</h2><p>כרגע שולחים בלחיצה אחת: המערכת מכינה את ההודעה ופותחת את WhatsApp. כדי שההודעות יישלחו לבד צריך לחבר ספק רשמי (WhatsApp Business API או ספק SMS) – זה עדיין לא מחובר, ולכן שום הודעה לא נשלחת בלי לחיצה שלך.</p></div>`;
+}
+
+/* ---------- forms ---------- */
+function addForm(cid){
+ const c=cid&&S.cust[cid],t=today();
+ const opts=Object.values(S.cust).sort((a,b)=>a.name.localeCompare(b.name,'he'));
+ modal(c?'חוב חדש ל'+c.name:'הוספת לקוח חדש',`<form id="af" novalidate>
+ ${c?'':`${opts.length?`<label for="ac">לקוח קיים?</label><select id="ac"><option value="">— לקוח חדש —</option>${opts.map(o=>`<option value="${o.id}">${esc(o.name)} · ${esc(o.phone)}</option>`).join('')}</select>`:''}
+ <div id="newc"><div class="g2"><div><label for="an">שם מלא <span class="req">*</span></label><input id="an" autocomplete="off" required></div><div><label for="ap">טלפון <span class="req">*</span></label><input id="ap" type="tel" inputmode="tel" placeholder="050-0000000" required></div></div>
+ <label for="aad">כתובת</label><input id="aad"></div>`}
+ <label>סוג העבודה</label><select id="aj">${JOBS.map(j=>`<option>${j}</option>`).join('')}</select>
+ <label for="ad">תיאור העבודה</label><input id="ad" placeholder="למשל: החלפת מפסק פחת">
+ <label for="am">סכום לתשלום (₪) <span class="req">*</span></label><input id="am" type="number" inputmode="decimal" min="0" step="any" required style="font-size:22px;font-weight:700">
+ <div class="g2"><div><label for="aw">תאריך ביצוע</label><input id="aw" type="date" value="${t}"></div><div><label for="adu">תאריך יעד לתשלום</label><input id="adu" type="date" value="${addDays(t,+S.set.termDays||14)}"></div></div>
+ <label for="apm">אמצעי תשלום מועדף</label><select id="apm"><option value="">לא צוין</option>${Object.keys(PM).map(k=>`<option value="${k}">${PM[k]}</option>`).join('')}</select>
+ <label for="ano">הערות</label><input id="ano">
+ <p id="aerr" class="req" role="alert"></p>
+ <div class="btns"><button class="btn cu" type="submit" style="flex:1">שמירה</button><button class="btn" type="button" data-close>ביטול</button></div></form>`,b=>{
+  const sel=b.querySelector('#ac');if(sel)sel.onchange=()=>b.querySelector('#newc').hidden=!!sel.value;
+  (b.querySelector('#an')||b.querySelector('#am')).focus();
+  b.querySelector('#af').onsubmit=async e=>{e.preventDefault();const g=id=>b.querySelector(id)?.value.trim()||'';const err=b.querySelector('#aerr');
+   let id=cid||g('#ac');const amount=+g('#am');
+   if(!id&&(!g('#an')||g('#ap').replace(/\D/g,'').length<9)){err.textContent='צריך שם וטלפון תקין';return}
+   if(!(amount>0)){err.textContent='צריך סכום גדול מאפס';return}
+   const btn=b.querySelector('[type=submit]');btn.disabled=true;
+   try{
+    if(!id){id=uid();await saveCust({id,name:g('#an'),phone:g('#ap'),address:g('#aad'),notes:'',optOut:false,created:new Date().toISOString()})}
+    const d={id:uid(),cid:id,job:g('#aj'),desc:g('#ad'),amount,workDate:g('#aw')||today(),due:g('#adu')||addDays(today(),14),pref:g('#apm'),notes:g('#ano'),created:new Date().toISOString(),payments:[],log:[],cancelled:false,closedAt:''};
+    await saveDebt(d);close();toast('נשמר ונכנס למעקב ✓');view={tab:'cust',cid:id};render();
+    if(S.set.initOn&&!S.cust[id]?.optOut)setTimeout(()=>sendDlg(d.id),300);
+   }catch{btn.disabled=false}
+  }});
+}
+function sendDlg(id,tries=0){
+ const d=S.debt[id],c=d&&S.cust[d.cid];if(!d||!c){if(tries<10)setTimeout(()=>sendDlg(id,tries+1),300);return}
+ let key=autoTpl(d),ch='wa';
+ const paint=b=>{const m=compose(d,key);b.querySelector('#msg').value=m;upd(b)};
+ const upd=b=>{const m=b.querySelector('#msg').value,ph=intlPhone(c.phone);const a=b.querySelector('#go');
+  a.href=ch==='wa'?`https://wa.me/${ph}?text=${encodeURIComponent(m)}`:`sms:${String(c.phone).replace(/[^\d+]/g,'')}?&body=${encodeURIComponent(m)}`;
+  a.textContent=ch==='wa'?'פתיחה ב-WhatsApp ושליחה':'פתיחה בהודעות SMS';a.className='btn '+(ch==='wa'?'wa':'pri')};
+ modal('תזכורת ל'+c.name,`${c.optOut?'<p class="warn">הלקוח ביקש לא לקבל תזכורות. שלח רק אם הוא פנה אליך.</p>':''}
+ <label for="tk">סוג ההודעה</label><select id="tk">${Object.keys(TPLN).map(k=>`<option value="${k}" ${k===key?'selected':''}>${TPLN[k]}</option>`).join('')}</select>
+ <label for="msg">ההודעה (אפשר לערוך)</label><textarea id="msg" rows="9"></textarea>
+ <div class="seg" style="margin:10px 0"><button type="button" class="btn on" data-ch="wa">WhatsApp</button><button type="button" class="btn" data-ch="sms">SMS</button></div>
+ <div class="btns"><a id="go" class="btn wa" target="_blank" rel="noopener" style="flex:1"></a><button class="btn" id="cp" type="button">העתקה</button></div>
+ <p class="lbl">ההודעה תיפתח באפליקציה – צריך רק ללחוץ "שליחה" שם. היא תירשם בהיסטוריה.</p>`,b=>{
+  paint(b);b.querySelector('#tk').onchange=e=>{key=e.target.value;paint(b)};b.querySelector('#msg').oninput=()=>upd(b);
+  b.querySelectorAll('[data-ch]').forEach(x=>x.onclick=()=>{ch=x.dataset.ch;b.querySelectorAll('[data-ch]').forEach(y=>y.classList.toggle('on',y===x));upd(b)});
+  b.querySelector('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(b.querySelector('#msg').value);toast('ההודעה הועתקה')}catch{toast('לא הצלחתי להעתיק – אפשר לסמן ולהעתיק ידנית')}};
+  b.querySelector('#go').addEventListener('click',async()=>{const p=pending(d);const stage=p&&p.tpl===key?p.key:'manual-'+Date.now();
+   const nd=structuredClone(d);nd.log=[...(nd.log||[]),{at:new Date().toISOString(),stage,label:TPLN[key],ch:ch==='wa'?'WhatsApp':'SMS'}];
+   close();try{await saveDebt(nd);toast('נרשם בהיסטוריה ✓')}catch{}});
+ });
+}
+function payDlg(id){
+ const d=S.debt[id],b0=bal(d);
+ modal('רישום תשלום',`<p>יתרה נוכחית: <b class="num">${money(b0)}</b></p>
+ <div class="seg"><button type="button" class="btn on" data-full="1">שולם במלואו</button><button type="button" class="btn" data-full="0">תשלום חלקי</button></div>
+ <form id="pf"><label for="pa">סכום ששולם (₪)</label><input id="pa" type="number" inputmode="decimal" step="any" value="${b0}" style="font-size:22px;font-weight:700">
+ <div class="g2"><div><label for="pm">אמצעי תשלום</label><select id="pm">${Object.keys(PM).map(k=>`<option value="${k}" ${d.pref===k?'selected':''}>${PM[k]}</option>`).join('')}</select></div><div><label for="pd">תאריך</label><input id="pd" type="date" value="${today()}"></div></div>
+ <p id="perr" class="req" role="alert"></p><div class="btns"><button class="btn pri" type="submit" style="flex:1">שמירת תשלום</button><button class="btn" type="button" data-close>ביטול</button></div></form>`,b=>{
+  b.querySelectorAll('[data-full]').forEach(x=>x.onclick=()=>{b.querySelectorAll('[data-full]').forEach(y=>y.classList.toggle('on',y===x));const a=b.querySelector('#pa');a.value=x.dataset.full==='1'?b0:'';a.focus()});
+  b.querySelector('#pf').onsubmit=async e=>{e.preventDefault();const a=+b.querySelector('#pa').value;
+   if(!(a>0)){b.querySelector('#perr').textContent='צריך סכום גדול מאפס';return}
+   if(a>b0+0.001){b.querySelector('#perr').textContent='הסכום גבוה מהיתרה ('+money(b0)+')';return}
+   const nd=structuredClone(d);const date=b.querySelector('#pd').value||today();
+   nd.payments=[...(nd.payments||[]),{id:uid(),amount:a,method:b.querySelector('#pm').value,date,at:date===today()?new Date().toISOString():date+'T12:00'}];
+   if(bal(nd)<=0)nd.closedAt=date;
+   try{await saveDebt(nd);close();toast(bal(nd)<=0?'החוב הוסדר במלואו ✓ התזכורות נעצרו':'נרשם. נותרה יתרה של '+money(bal(nd)))}catch{}
+  }});
+}
+function moreDlg(id){
+ const d=S.debt[id],o=isOpen(d);
+ modal(d.job+' · '+(S.cust[d.cid]?.name||''),`<div class="list">
+ ${o?`<button class="btn" data-m="postpone">דחיית מועד התשלום</button><button class="btn" data-m="amount">עדכון סכום החוב</button><button class="btn danger" data-m="cancel">ביטול החוב</button>`:''}
+ ${d.cancelled?`<button class="btn" data-m="uncancel">החזרת החוב למעקב</button>`:''}
+ ${(d.payments||[]).length?`<button class="btn" data-m="undo">ביטול התשלום האחרון (${money(d.payments.at(-1).amount)})</button>`:''}
+ <button class="btn danger" data-m="delete">מחיקת העבודה לגמרי</button></div>`,b=>{
+  b.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>{const m=x.dataset.m,nd=structuredClone(d);
+   if(m==='postpone'||m==='amount'){modal(m==='postpone'?'דחיית מועד':'עדכון סכום',`<form id="mf"><label for="mv">${m==='postpone'?'תאריך יעד חדש':'סכום כולל חדש (₪)'}</label><input id="mv" type="${m==='postpone'?'date':'number'}" step="any" value="${m==='postpone'?addDays(d.due,7):d.amount}"><p class="lbl">${m==='amount'?'שולם עד כה: '+money(paidOf(d)):'התזכורות יחושבו מחדש לפי התאריך החדש.'}</p><div class="btns"><button class="btn pri" type="submit">שמירה</button><button class="btn" type="button" data-close>ביטול</button></div></form>`,bb=>bb.querySelector('#mf').onsubmit=async e=>{e.preventDefault();const v=bb.querySelector('#mv').value;
+     if(m==='postpone'){if(!v)return;nd.due=v}else{const n=+v;if(!(n>0)||n<paidOf(d)){toast('הסכום לא יכול להיות נמוך ממה ששולם');return}nd.amount=n;nd.closedAt=bal(nd)<=0?today():''}
+     try{await saveDebt(nd);close();toast('עודכן ✓')}catch{}});return}
+   if(m==='cancel')return ask('לבטל את החוב? התזכורות ייעצרו והוא לא ייספר בחובות הפתוחים.',async()=>{nd.cancelled=true;await saveDebt(nd);toast('החוב בוטל')},true);
+   if(m==='uncancel'){close();nd.cancelled=false;saveDebt(nd).then(()=>toast('החוב חזר למעקב')).catch(()=>{});return}
+   if(m==='undo')return ask('לבטל את רישום התשלום האחרון?',async()=>{nd.payments.pop();if(bal(nd)>0)nd.closedAt='';await saveDebt(nd);toast('התשלום בוטל')},true);
+   if(m==='delete')return ask('למחוק את העבודה וכל ההיסטוריה שלה? אי אפשר לשחזר.',async()=>{await del('d-'+d.id);toast('נמחק')},true);
+  })});
+}
+function editCust(cid){
+ const c=S.cust[cid];
+ modal('עריכת פרטי לקוח',`<form id="ef"><label for="en">שם מלא</label><input id="en" value="${esc(c.name)}"><label for="ep">טלפון</label><input id="ep" type="tel" value="${esc(c.phone)}"><label for="ea">כתובת</label><input id="ea" value="${esc(c.address)}"><p id="eerr" class="req"></p><div class="btns"><button class="btn pri" type="submit">שמירה</button><button class="btn" type="button" data-close>ביטול</button></div></form>`,b=>b.querySelector('#ef').onsubmit=async e=>{e.preventDefault();
+  const n=b.querySelector('#en').value.trim(),p=b.querySelector('#ep').value.trim();if(!n||p.replace(/\D/g,'').length<9){b.querySelector('#eerr').textContent='צריך שם וטלפון תקין';return}
+  try{await saveCust({...c,name:n,phone:p,address:b.querySelector('#ea').value.trim()});close();toast('נשמר ✓')}catch{}});
+}
+
+/* ---------- events ---------- */
+$('#fab').onclick=()=>addForm(view.tab==='cust'?view.cid:null);
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-tab],[data-cust],[data-act]');if(!t||t.closest('dialog'))return;
+ if(t.dataset.tab){view={tab:t.dataset.tab,cid:null};render();return}
+ if(t.dataset.cust){if(S.cust[t.dataset.cust]){view={tab:'cust',cid:t.dataset.cust};render()}return}
+ const a=t.dataset.act,id=t.dataset.id,cid=t.dataset.cid;
+ if(a==='add')addForm(cid||null);
+ else if(a==='send')sendDlg(id);
+ else if(a==='pay')payDlg(id);
+ else if(a==='more')moreDlg(id);
+ else if(a==='editc')editCust(cid);
+ else if(a==='savenotes'){const c=S.cust[cid];saveCust({...c,notes:$('#cnotes').value}).then(()=>toast('ההערות נשמרו ✓')).catch(()=>{})}
+ else if(a==='optout'){const c=S.cust[cid];saveCust({...c,optOut:!c.optOut}).then(()=>toast(c.optOut?'התזכורות חודשו':'לא יישלחו עוד תזכורות ללקוח')).catch(()=>{})}
+ else if(a==='delc'){const c=S.cust[cid];ask(`למחוק את ${c.name} וכל העבודות, התשלומים וההודעות שלו? אי אפשר לשחזר.`,async()=>{for(const d of debtsOf(cid))await del('d-'+d.id);await del('c-'+cid);view={tab:'customers',cid:null};render();toast('הלקוח נמחק')},true)}
+ else if(a==='clearf'){F={q:'',st:'',pm:'',from:'',to:'',min:'',max:''};render()}
+ else if(a==='resettpl')ask('להחזיר את כל הנוסחים למקור?',async()=>{S.set.tpl=structuredClone(DEF.tpl);await saveSet();render();toast('הנוסחים הוחזרו')});
+ else if(a==='backup'||a==='copybk'){const j=JSON.stringify({v:1,at:new Date().toISOString(),settings:S.set,customers:Object.values(S.cust),debts:Object.values(S.debt)});
+  if(a==='backup'){const u=URL.createObjectURL(new Blob([j],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download='gibui-'+today()+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('קובץ הגיבוי ירד ✓')}
+  else navigator.clipboard.writeText(j).then(()=>toast('הגיבוי הועתק ✓')).catch(()=>modal('גיבוי','<p>העתק את הטקסט:</p><textarea rows="8" readonly>'+esc(j)+'</textarea>'))}
+ else if(a==='install'){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;render()})}
+ else if(a==='logout')ask('לצאת מהחשבון בטלפון הזה?',async()=>{await sb.auth.signOut();})
+ else if(a==='reload'){load().then(()=>render())}
+ else if(a==='restore')modal('שחזור מגיבוי','<p>בחר קובץ גיבוי, או הדבק את טקסט הגיבוי (גם גיבוי מהגרסה הקודמת של האפליקציה). לקוחות וחובות עם אותו מזהה יוחלפו.</p><input type="file" id="rf" accept=".json,application/json,text/plain"><textarea id="rj" rows="6" style="margin-top:8px"></textarea><p id="rerr" class="req"></p><div class="btns"><button class="btn pri" id="rgo">שחזור</button><button class="btn" data-close>ביטול</button></div>',b=>{b.querySelector('#rf').onchange=async e=>{const f=e.target.files[0];if(f)b.querySelector('#rj').value=await f.text()};b.querySelector('#rgo').onclick=async()=>{
+  let j;try{j=JSON.parse(b.querySelector('#rj').value);if(!Array.isArray(j.customers)||!Array.isArray(j.debts))throw 0}catch{b.querySelector('#rerr').textContent='הטקסט לא נראה כמו גיבוי תקין';return}
+  try{for(const c of j.customers)if(c&&c.id)await saveCust(c);for(const d of j.debts)if(d&&d.id)await saveDebt(d);if(j.settings)await put('settings',{...structuredClone(DEF),...j.settings});close();toast('השחזור הושלם ✓')}catch{}}});
+});
+let st;document.addEventListener('input',e=>{
+ const t=e.target;if(t.closest('dialog'))return;
+ if(t.id==='cq'){custQ=t.value.trim();clearTimeout(st);st=setTimeout(()=>{render();const q=$('#cq');q.focus();q.setSelectionRange(q.value.length,q.value.length)},350);return}
+ if(t.dataset.f){F[t.dataset.f]=t.value.trim();clearTimeout(st);st=setTimeout(()=>{const id=t.id;render();const q=document.getElementById(id);if(q){q.focus();if(q.type!=='date'&&q.type!=='number'&&q.setSelectionRange)q.setSelectionRange(q.value.length,q.value.length)}},500);return}
+});
+let sst;document.addEventListener('change',e=>{
+ const t=e.target;if(!t.dataset.s||t.closest('dialog'))return;
+ const path=t.dataset.s.split('.');let o=S.set;for(let i=0;i<path.length-1;i++){o[path[i]]=o[path[i]]||{};o=o[path[i]]}
+ o[path.at(-1)]=t.type==='checkbox'?t.checked:t.type==='number'?Math.max(0,+t.value||0):t.value;
+ clearTimeout(sst);sst=setTimeout(()=>saveSet().then(()=>toast('ההגדרות נשמרו ✓')).catch(()=>{}),400);
+});
+document.addEventListener('change',e=>{if(e.target.dataset.f&&!e.target.closest('dialog')&&e.target.tagName==='SELECT'){F[e.target.dataset.f]=e.target.value;render()}});
+
+/* ---------- auth & boot ---------- */
+let sessEmail='';
+document.addEventListener('submit',async e=>{if(e.target.id!=='lf')return;e.preventDefault();
+ const btn=e.target.querySelector('button'),err=$('#lerr');btn.disabled=true;err.textContent='';
+ const {error}=await sb.auth.signInWithPassword({email:$('#le').value.trim(),password:$('#lp').value});
+ btn.disabled=false;if(error)err.textContent=/Invalid login/i.test(error.message)?'אימייל או סיסמה לא נכונים':/fetch|network/i.test(error.message)?'אין חיבור לאינטרנט':'הכניסה נכשלה: '+error.message;
+});
+async function setSession(session){
+ const uidNew=session?.user?.id||null;sessEmail=session?.user?.email||'';
+ if(uidNew===me&&ready)return;
+ me=uidNew;S={set:structuredClone(DEF),cust:{},debt:{}};
+ if(me){ready=false;render();await load()}
+ ready=true;view={tab:'home',cid:null};render();
+}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(view.tab==='settings')render()});
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&me&&!dlg.open){if(await load())afterChange()}});
+dlg.addEventListener('close',()=>{if(ready&&me){const y=window.scrollY;render();window.scrollTo({top:y})}});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+(async()=>{
+ const cfg=window.APP_CONFIG||{};
+ if(!cfg.SUPABASE_URL||!cfg.SUPABASE_KEY||/PASTE|XXXX/.test(cfg.SUPABASE_URL+cfg.SUPABASE_KEY)||!window.supabase){setupMissing=true;render();return}
+ sb=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+ render();
+ const {data}=await sb.auth.getSession();await setSession(data.session);
+ sb.auth.onAuthStateChange((ev,session)=>{setTimeout(()=>setSession(session),0)});
+})();
+}
+</script>
+</body>
+</html>
